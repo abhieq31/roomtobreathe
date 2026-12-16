@@ -2,6 +2,7 @@
 // The computation is the Python engine (roomtobreathe.surroundings), on the control-room server or in this
 // browser (Pyodide). Map data comes from OpenStreetMap's free Overpass servers and is cached in the browser.
 import { parsePeople } from "./numbers.js";
+import { disclaimerHtml } from "./planning.js";
 import { fetchTiles } from "./tiles.js";
 import { loadLibs } from "./venuemap.js";
 import { inBrowserEngine, usingServer, venueForChecks } from "./whatif.js";
@@ -289,6 +290,7 @@ async function render(r) {
         <div class="num"><span class="n">${em.hospitals[0] ? `${em.hospitals[0].drive_min} min` : "?"}</span><span class="l">${esc(em.hospitals[0]?.name || "no hospital found")}</span></div>
       </div>
     </div>
+    ${disclaimerHtml()}
     <details class="why" open><summary>What the plan found</summary><ul class="checks">${checks}</ul></details>
     ${timeline(r.times)}
     <div class="ov-layers">${layerBoxes}</div>

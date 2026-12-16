@@ -26,7 +26,7 @@ MIRRORS = [
     "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
     "https://overpass-api.de/api/interpreter",
 ]
-USER_AGENT = "roomtobreathe (crowd-safety planning; https://github.com/abhipatelz/roomtobreathe)"
+USER_AGENT = "roomtobreathe (crowd-safety planning; https://github.com/abhieq31/roomtobreathe)"
 
 POI_FILTERS = [
     'nwr[amenity~"^(hospital|clinic|police|fire_station|parking|bus_station|taxi|ferry_terminal)$"]',

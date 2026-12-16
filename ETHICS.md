@@ -21,6 +21,9 @@ Telecom or Wi-Fi feeds must be aggregated and anonymised *before* they reach Roo
 
 ## Known limitations (read before deploying)
 
+- The safe-capacity figure is an estimate under the assumptions shown in the app and by
+  `roomtobreathe capacity`. It is not a permit and not a measurement of the people in front of you.
+
 - Counting accuracy drops in very dense, dark, rainy or occluded scenes, which are the most dangerous
   ones. Always combine cameras with gate counts and human reports, and watch the ± uncertainty.
 - Thresholds and playbooks are defaults from the literature. Calibrate them for your venue with your

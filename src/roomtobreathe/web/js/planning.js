@@ -3,10 +3,87 @@
 // officer can plan on a phone with no internet. Both implementations are
 // checked against tests/vectors/planning.json.
 
-export const FLOW_LEVEL = 82; // persons per metre width per minute (Green Guide)
+export const FLOW_LEVEL = 82; // persons per metre width per minute (Green Guide, 5th ed. §§10.6–10.7)
 export const FLOW_STAIRS = 66;
 
+// Same sentences as roomtobreathe.formulas. tests/test_formulas.py checks they match.
+export const DISCLAIMER = "Decision support, not a permit and not a measurement of the crowd in front of you. A person on the ground decides, and should walk the site before relying on a number.";
+
+export const ASSUMPTIONS = [
+  "Density. The default is 2 people per square metre, which is 0.5 square metres per person, Fruin walkway level of service E (E is above 0.46 square metres per person). It is a planning choice. Loss of free movement is nearer 6 to 7 people per square metre, and the critical density used for a warning defaults to 6.5. Fruin, Pedestrian Planning and Design (1971).",
+  "Exit flow. 82 people per metre of clear width per minute on the level, 66 on stairs, drained over 8 minutes. Guide to Safety at Sports Grounds (the Green Guide), 5th edition (2008) sections 10.6 and 10.7, taken from BS EN 13200-1. The Sports Grounds Safety Authority still publishes 82 and 66. These are design maxima for a clear width, not a count of a real queue.",
+  "Largest flow left out. The egress limit ignores the exit that passes the most people per minute, so the number still holds if that opening is blocked. This is a conservative rule of this planner. It is not a quoted clause of the Green Guide. A single exit is not turned into a capacity of zero; the missing second exit is reported instead.",
+  "Rounding. Area and exit capacities are rounded down to a whole person.",
+  "Time to critical. (critical density minus current density) times area, divided by (people entering per second minus people leaving per second). Nothing is returned if the zone is not filling.",
+  "Crowd pressure. Density times the variance of velocity, in 1/s². Helbing, Johansson and Al-Abideen, Physical Review E 75, 046109 (2007), who saw turbulence above about 0.02.",
+  "Walking speed. Weidmann (1993): 1.34 times (1 minus exp(-1.913 times (1/density minus 1/jam density))) metres per second. Jam density here is 8 people per square metre, not the 5.4 in the original diagram, because crush crowds pack tighter. Safe capacity does not use this speed.",
+  "Checklist. The permit points are not a statute. Religious gatherings were the venue for 79% of stampedes in Illiyas, Mani, Pradeepkumar and Mohan, International Journal of Disaster Risk Reduction 5 (2013) 10-18, a review of 34 incidents. That describes that record, not this event.",
+];
+
+export function countLabel(n) {
+  if (!Number.isFinite(n)) return "-";
+  if (Math.abs(n - Math.round(n)) < 1e-6) return Math.round(n).toLocaleString("en-US");
+  return n.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+}
+
+export function explainCapacity(usableArea, exits, planningDensity = 2.0, evacTargetS = 480) {
+  const cap = computeCapacity(usableArea, exits, planningDensity, evacTargetS);
+  const lines = [
+    `Ground holds ${countLabel(cap.area_capacity)} people: ${countLabel(cap.usable_area_m2)} m² × ${countLabel(cap.planning_density)} people/m², rounded down.`,
+  ];
+  const perMin = exits.map((e) => Math.max(0, e.width_m) * (e.stairs ? FLOW_STAIRS : FLOW_LEVEL));
+  exits.forEach((e, i) => {
+    const width = Math.max(0, e.width_m);
+    const rate = e.stairs ? FLOW_STAIRS : FLOW_LEVEL;
+    const kind = e.stairs ? "stairs" : "level";
+    lines.push(`Exit ${i + 1} (${kind}, ${countLabel(width)} m): ${countLabel(width)} × ${countLabel(rate)} = ${countLabel(perMin[i])} people/min.`);
+  });
+  const total = perMin.reduce((a, b) => a + b, 0);
+  const minutes = evacTargetS / 60;
+  const raw = total * minutes;
+  const shown = countLabel(cap.egress_capacity);
+  lines.push(Math.abs(raw - cap.egress_capacity) < 1e-6
+    ? `All exits: ${countLabel(total)} people/min × ${countLabel(minutes)} min = ${shown} people.`
+    : `All exits: ${countLabel(total)} people/min × ${countLabel(minutes)} min = ${countLabel(raw)}, rounded down to ${shown} people.`);
+  if (exits.length === 0) {
+    lines.push("No exits are defined, so the egress capacity is 0.");
+  } else if (exits.length === 1) {
+    lines.push("Only one exit, so leaving the largest flow out would mean nobody can leave. The figure uses that single exit, and it is flagged.");
+  } else {
+    const largest = Math.max(...perMin);
+    const kept = total - largest;
+    const rawKept = kept * minutes;
+    const shownKept = countLabel(cap.egress_capacity_largest_blocked);
+    const keptTxt = Math.abs(rawKept - cap.egress_capacity_largest_blocked) < 1e-6
+      ? `${shownKept} people.`
+      : `${countLabel(rawKept)}, rounded down to ${shownKept} people.`;
+    lines.push(`Largest flow left out (the exit that passes the most people per minute): ${countLabel(kept)} people/min × ${countLabel(minutes)} min = ${keptTxt}`);
+  }
+  lines.push(`Safe capacity is ${countLabel(cap.safe_capacity)}, limited by ${cap.limiting_factor}.`);
+  return lines;
+}
+
+const escHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+export function disclaimerHtml() {
+  return `<p class="disclaimer">${escHtml(DISCLAIMER)}</p>`;
+}
+
+export function workingsHtml(lines, assumptions = ASSUMPTIONS) {
+  const items = (lines || []).map((l) => `<li>${escHtml(l)}</li>`).join("");
+  const notes = (assumptions || []).map((l) => `<li>${escHtml(l)}</li>`).join("");
+  return `<details class="workings"><summary>How this number was calculated</summary>
+    <ol>${items}</ol>
+    <ul class="assume">${notes}</ul></details>`;
+}
+
 const fmt = (n) => n.toLocaleString("en-US");
+
+// Same rule as floor_people in planning.py: ignore float dust within a millionth of a person.
+function floorPeople(value) {
+  if (!(value > 0)) return 0;
+  return Math.floor(value + 1e-6);
+}
 
 export function exitFlowPps(e) {
   return Math.max(0, e.width_m) * (e.stairs ? FLOW_STAIRS : FLOW_LEVEL) / 60;
@@ -14,12 +91,12 @@ export function exitFlowPps(e) {
 
 export function computeCapacity(usableArea, exits, planningDensity = 2.0, evacTargetS = 480) {
   const findings = [];
-  const areaCap = Math.trunc(Math.max(0, usableArea) * planningDensity);
+  const areaCap = floorPeople(Math.max(0, usableArea) * planningDensity);
   const flows = exits.map(exitFlowPps).sort((a, b) => b - a);
   const totalFlow = flows.reduce((a, b) => a + b, 0);
-  const egressCap = Math.trunc(totalFlow * evacTargetS);
+  const egressCap = floorPeople(totalFlow * evacTargetS);
   const reduced = flows.length > 1 ? flows.slice(1).reduce((a, b) => a + b, 0) : 0;
-  const egressBlocked = Math.trunc(reduced * evacTargetS);
+  const egressBlocked = floorPeople(reduced * evacTargetS);
 
   if (exits.length === 0) findings.push("No exits defined: the venue cannot be evacuated.");
   else if (exits.length === 1)
@@ -74,7 +151,7 @@ export function assessRisk(profile) {
   }
   const types = ["religious", "entertainment", "political", "sports", "other"];
   if (p.event_type === "religious")
-    add("RELIGIOUS", 8, "Religious gatherings account for ~79% of stampede deaths in India.",
+    add("RELIGIOUS", 8, "Religious gatherings were the venue for 79% of stampedes in a review of India (Illiyas et al., 2013; 34 incidents). That is a record of past events, not a forecast for this one.",
       "Plan for long dwell times, mixed ages and sacred focal points.");
   else if (!types.includes(p.event_type))
     add("UNKNOWN_TYPE", 3, `Unknown event type '${p.event_type}'.`, "Classify the event.");

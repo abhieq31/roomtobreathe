@@ -1,4 +1,5 @@
 import { round2, toLocal } from "./geo.js";
+import { disclaimerHtml, workingsHtml } from "./planning.js";
 import { polygonArea } from "./geometry.js";
 import { parsePeople } from "./numbers.js";
 import { openMap, refreshMap, searchPlace } from "./venuemap.js";
@@ -376,6 +377,8 @@ function renderVerdict(r, venue) {
         ${n.peak_density !== null && n.peak_density !== undefined ? num(`${fmt(n.peak_density, 1)}/m²`, "most crowded spot", n.peak_density >= 5.5 ? "bad" : "") : ""}
       </div>
     </div>
+    ${disclaimerHtml()}
+    ${workingsHtml(r.workings, r.assumptions)}
     ${caveat}
     ${todo}
     <div class="next-step">
@@ -394,8 +397,7 @@ function renderVerdict(r, venue) {
       <button type="button" id="as-share">Share this check</button>
       <button type="button" class="link" id="as-count" data-goto="count">On the day: count people at the gates →</button>
     </div>
-    <p class="small muted">Decision support, not a guarantee: a model of people per area and flow through the ways in and out.
-      Walk the site, rehearse your response, and recheck if anything changes.</p>`;
+    <p class="small">Walk the site, rehearse the response, and check again if the crowd, the exits, or the weather change.</p>`;
   box.hidden = false;
   $("#as-save").addEventListener("click", () => $("#wi-download").click());
   $("#as-share").addEventListener("click", () => shareVerdict(r, $("#as-share")));
@@ -411,8 +413,13 @@ function renderVerdict(r, venue) {
   });
   const bb = $("#bb-summary");
   if (bb) {
+    const limitNote = String(r.limiting_factor || "").startsWith("exits")
+      ? "safe capacity, largest exit flow left out"
+      : String(r.limiting_factor || "").startsWith("single")
+        ? "safe capacity, but there is only one exit"
+        : "safe capacity, set by the area";
     bb.innerHTML = `<div class="bb-v v-${r.verdict}">${ICON[r.verdict]} ${esc(r.headline)}</div>
-      <div class="bb-n">${r.safe_capacity.toLocaleString()}</div><div class="small muted">safe capacity, with the largest exit blocked</div>
+      <div class="bb-n">${r.safe_capacity.toLocaleString()}</div><div class="small limit-note">${esc(limitNote)}</div>
       ${guessed ? `<div class="small caveat-mini">Based on guessed ways in: set the real gates for a firm number.</div>` : ""}
       <button type="button" class="link" id="bb-see">See what to do ↓</button>`;
     bb.hidden = false;

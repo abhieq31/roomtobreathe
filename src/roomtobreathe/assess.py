@@ -4,7 +4,8 @@
 as the live control room, and turns them into a verdict with plain reasons and concrete fixes:
 
 1. **Capacity**: can the ground hold the crowd, and can the exits drain it in 8 minutes with the
-   largest exit blocked (UK Green Guide practice)?
+   largest flow left out? The 8 minutes and the flow rates (82 and 66 people per metre per minute)
+   are from the Green Guide, 5th edition §§10.6–10.7. Leaving an exit out is this planner's rule.
 2. **Normal arrival**: does any zone reach crush density as people arrive, with nobody acting?
 3. **Surge**: free food, a celebrity or a rumour sends arrivals up 2.5x part-way through. Does the
    response playbook keep every zone below critical, and how many minutes of warning does it give?
@@ -19,6 +20,7 @@ from __future__ import annotations
 import math
 from typing import List, Tuple
 
+from .formulas import ASSUMPTIONS, DISCLAIMER, explain_capacity
 from .planning import Exit, capacity_for_venue, compute_capacity
 from .venue import OUTSIDE, Venue
 from .venue_wizard import venue_problems
@@ -183,6 +185,7 @@ def assess_event(venue_dict: dict, attendance: int, arrival_minutes: float = 60.
     }[level]
     seen = set()
     fixes = [f for f in fixes if not (f in seen or seen.add(f))]
+    exits = [Exit(g.width_m, g.stairs) for g in venue.gates.values() if OUTSIDE in (g.from_zone, g.to_zone)]
     return {
         "venue": venue.name, "attendance": attendance, "arrival_minutes": arrival_minutes,
         "verdict": level, "headline": headline,
@@ -196,4 +199,7 @@ def assess_event(venue_dict: dict, attendance: int, arrival_minutes: float = 60.
             "people_inside_at_peak": evac["people_inside"],
             "surge_warning_minutes": surge_warning_min,
         },
+        "disclaimer": DISCLAIMER,
+        "workings": explain_capacity(venue.total_area, exits),
+        "assumptions": list(ASSUMPTIONS),
     }
