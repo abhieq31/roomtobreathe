@@ -12,8 +12,8 @@
   <meta name="description" content="Is your event safe? Trace the venue on a map, enter the crowd, get one verdict and what to change. Free, open source, runs in your browser.">
   <meta property="og:title" content="Room to Breathe: is your event safe?">
   <meta property="og:description" content="Is your event safe? Trace the venue on a map, enter the crowd, get one verdict and what to change. Free, open source, runs in your browser.">
-  <meta property="og:image" content="https://raw.githubusercontent.com/abhipatelz/roomtobreathe/main/docs/img/overview.jpg">
-  <meta property="og:url" content="https://abhipatelz.github.io/roomtobreathe/">
+  <meta property="og:image" content="https://raw.githubusercontent.com/abhieq31/roomtobreathe/main/docs/img/overview.jpg">
+  <meta property="og:url" content="https://abhieq31.github.io/roomtobreathe/">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="styles.css">
   <!-- the chosen theme is applied before the first paint, so the page never flashes the other one -->
@@ -63,7 +63,7 @@
     <section class="card notice" id="live-offline" hidden>
       <h2>Live command needs your own control room</h2>
       <p>Live monitoring runs on a computer at your venue, so camera numbers never travel over the internet.
-        Set it up with the <a href="https://github.com/abhipatelz/roomtobreathe/blob/main/docs/DEPLOY.md">deployment guide</a>.
+        Set it up with the <a href="https://github.com/abhieq31/roomtobreathe/blob/main/docs/DEPLOY.md">deployment guide</a>.
         Everything else here works right now in this browser: <a href="#" data-goto="whatif">check your event</a>,
         <a href="#" data-goto="photo">count a crowd photo</a>, plan capacity, or use the gate counter.</p>
     </section>
@@ -280,6 +280,7 @@
   <main id="tab-photo" class="tab">
     <p class="lead">Count the people in a crowd photo and see how tightly they are packed. <b>The photo never
       leaves this device:</b> the counting model runs inside your browser.</p>
+    <p class="disclaimer">Decision support, not a permit and not a measurement of the crowd in front of you. A person on the ground decides, and should walk the site before relying on a number.</p>
     <div class="grid photo-grid">
       <section class="card">
         <h2>1 · Photo</h2>
@@ -328,7 +329,8 @@
     <div class="grid plan-grid">
       <section class="card">
         <h2>1 · Venue capacity</h2>
-        <p class="muted small">Works offline. Safe capacity is the lower of what the ground holds and what the exits can drain, assuming the largest exit is blocked.</p>
+        <p class="disclaimer">Decision support, not a permit and not a measurement of the crowd in front of you. A person on the ground decides, and should walk the site before relying on a number.</p>
+        <p class="small">Works offline. Safe capacity is the lower of what the ground holds and what the exits can drain in 8 minutes, with the exit that passes the most people left out. Open “How this number was calculated” for the arithmetic and the sources.</p>
         <form id="cap-form" class="form">
           <label>Total area (m²) <input name="area" type="number" min="1" value="1280"></label>
           <label>Usable fraction (minus stage, stalls, idol) <input name="usable" type="number" step="0.05" min="0.05" max="1" value="0.75"></label>
@@ -387,7 +389,8 @@
   <main id="tab-count" class="tab">
     <section class="card counter">
       <h2>Gate counter</h2>
-      <p class="muted small">For volunteers at a gate. Tap for every person in or out. The count is saved on this phone<span id="cnt-sent">, and sent to the control room</span>.</p>
+      <p class="disclaimer">Decision support, not a permit and not a measurement of the crowd in front of you. A person on the ground decides, and should walk the site before relying on a number. This screen counts taps on this phone. It is not a camera and it does not measure people per square metre.</p>
+      <p class="small">For volunteers at a gate. Tap for every person in or out. The count is saved on this phone<span id="cnt-sent">, and sent to the control room</span>.</p>
       <div class="form two">
         <label>Permitted capacity <input id="cnt-permit" type="number" min="1" value="2500"></label>
         <label id="cnt-zone-row">Report to zone (optional) <select id="cnt-zone"><option value="">-</option></select></label>
@@ -405,10 +408,11 @@
     </section>
   </main>
 
-  <footer class="foot small muted">
-    Room to Breathe is decision support. A trained person decides. No face recognition, no individual tracking.
-    · <a href="https://github.com/abhipatelz/roomtobreathe/blob/main/docs/DEPLOY.md">Live monitoring at your venue</a>
-    · <a href="https://github.com/abhipatelz/roomtobreathe">Open source (Apache-2.0)</a>
+  <footer class="foot">
+    <p class="small muted">No face recognition and no individual tracking.
+      · <a href="https://github.com/abhieq31/roomtobreathe/blob/main/docs/DEPLOY.md">Live monitoring at your venue</a>
+      · <a href="https://github.com/abhieq31/roomtobreathe">Source (Apache-2.0)</a>
+    </p>
   </footer>
   <script type="module" src="js/app.js"></script>
 </body>

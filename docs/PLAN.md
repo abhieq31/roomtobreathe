@@ -17,7 +17,7 @@
 | Density **and inflow vs outflow** give a "**time-to-critical**" estimate. | Massey Univ. (Lovreglio); KAIST KDD forecasting work | Main operator number: **"Zone B reaches critical in ~6 min at current inflow."** |
 | Triggers: rumours, free items, sudden change of gate or platform, start/end-of-event surges, rain or mud, power cuts, single exit, convergence to one point. | Paper §4.2, Hathras case | The **trigger catalogue** becomes rule packs and playbooks. Rumour handling is a first-class feature. |
 | Hathras 2024: permit for 80k, ~250k came, 80 police, one exit, muddy field. **116 died.** | Paper §4.4 | Make it **permit-gated**: capacity calculator plus a live counter compared against the permitted number. |
-| ~79% of Indian stampede deaths happen at **religious** gatherings. Repeat incidents happen at the **same sites**. | Paper §4.1 | Site registry with incident history. Ship a religious and procession profile first. |
+| Religious gatherings were the venue for **79% of stampedes** in one review of 34 incidents in India. That is a count of events, not of deaths, and not a forecast for the next gathering. Repeat incidents happen at the **same sites**. | Illiyas et al. 2013, *IJDRR* 5:10–18 | Site registry with incident history. The permit checklist cites this and does not treat it as a score for one event. |
 | Response fails from slow decisions, poor triage and lost medical records. | Paper abstract | Built-in pre-approved **decision playbooks** and a **triage/casualty module**. |
 
 **Thresholds** (configurable per venue, aligned with Fruin Level of Service):

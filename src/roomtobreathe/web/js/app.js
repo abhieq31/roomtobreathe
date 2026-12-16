@@ -1,4 +1,4 @@
-import { computeCapacity, assessRisk } from "./planning.js";
+import { assessRisk, computeCapacity, explainCapacity, workingsHtml } from "./planning.js";
 import { initPhoto } from "./photo.js";
 import { initOverview } from "./overview.js";
 import { initWhatIf } from "./whatif.js";
@@ -470,12 +470,13 @@ function plan() {
   const cap = computeCapacity(usable, exits, Number(f.get("density")), Number(f.get("evac")) * 60);
   $("#cap-out").innerHTML = `<div class="kpis">
       <div class="kpi"><div class="small muted">Ground holds</div><div class="v">${cap.area_capacity.toLocaleString()}</div></div>
-      <div class="kpi"><div class="small muted">Exits drain (1 blocked)</div><div class="v">${cap.egress_capacity_largest_blocked.toLocaleString()}</div></div>
+      <div class="kpi"><div class="small muted">Exits, largest left out</div><div class="v">${cap.egress_capacity_largest_blocked.toLocaleString()}</div></div>
       <div class="kpi hl"><div class="small muted">Safe capacity</div><div class="v">${cap.safe_capacity.toLocaleString()}</div></div>
       <div class="kpi"><div class="small muted">Evacuation time</div><div class="v">${cap.evac_time_at_safe_capacity_s ? (cap.evac_time_at_safe_capacity_s / 60).toFixed(1) + " min" : "-"}</div></div>
     </div>
-    <p class="small muted">Limited by: ${esc(cap.limiting_factor)}</p>
-    ${cap.findings.map((x) => `<p class="small">⚠ ${esc(x)}</p>`).join("")}`;
+    <p class="small">Limited by: ${esc(cap.limiting_factor)}</p>
+    ${cap.findings.map((x) => `<p class="small">⚠ ${esc(x)}</p>`).join("")}
+    ${workingsHtml(explainCapacity(usable, exits, Number(f.get("density")), Number(f.get("evac")) * 60))}`;
 
   const r = new FormData($("#risk-form"));
   const num = (k) => Number(r.get(k)) || 0;
@@ -497,7 +498,7 @@ function plan() {
   const lv = { LOW: "GREEN", MODERATE: "YELLOW", HIGH: "ORANGE", SEVERE: "RED" }[risk.tier];
   const verdict = { approve: "Can be approved", approve_with_conditions: "Approve only with the conditions below", do_not_approve: "Do NOT approve at this size" }[risk.approve];
   $("#risk-out").innerHTML = `<div class="verdict ${risk.approve === "do_not_approve" ? "RED" : lv}">
-      Risk ${risk.tier} (${risk.score}/100) · ${verdict}</div>
+      Checklist ${risk.tier} (${risk.score}/100), not a legal rating · ${verdict}</div>
     <ul class="factors">${risk.factors.map((x) => `<li><span class="pts">+${x.points}</span><b>${esc(x.finding)}</b><div class="rec">→ ${esc(x.recommendation)}</div></li>`).join("")}</ul>`;
 }
 $("#cap-form").addEventListener("input", plan);

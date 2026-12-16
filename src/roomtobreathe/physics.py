@@ -9,7 +9,10 @@ References
 - Weidmann, U. (1993). Transporttechnik der Fussgaenger (fundamental diagram).
 - Helbing, Johansson & Al-Abideen (2007). Dynamics of crowd disasters: an
   empirical study. Phys. Rev. E 75, 046109 ("crowd pressure" = rho * Var(v)).
-- UK Green Guide (SGSA), 6th ed. - flow rates through exits.
+- Sports Grounds Safety Authority, *Guide to Safety at Sports Grounds*
+  (Green Guide). Level flow 82 people per metre per minute, stairs 66,
+  normal egress 8 minutes: 5th edition (2008) sections 10.6 and 10.7.
+  The SGSA egress page still publishes 82 and 66.
 """
 
 from __future__ import annotations
@@ -131,8 +134,10 @@ def weidmann_speed(density: float, v_free: float = 1.34, rho_max: float = 8.0) -
     return max(0.0, v_free * (1.0 - math.exp(-1.913 * (1.0 / density - 1.0 / rho_max))))
 
 
-# Specific flow through exits (persons per metre width per minute). Green Guide
-# uses 82 p/m/min on level ways and 66 on stairways for design.
+# Specific flow through exits (persons per metre width per minute).
+# Green Guide, 5th ed. (2008) §§10.6–10.7, from BS EN 13200-1: 82 on the
+# level and 66 on stairs. The SGSA egress page still gives these rates.
+# They are design maxima for a clear width, not a measurement of a real queue.
 FLOW_LEVEL_PPM_PER_MIN = 82.0
 FLOW_STAIRS_PPM_PER_MIN = 66.0
 

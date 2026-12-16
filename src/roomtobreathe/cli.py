@@ -29,20 +29,41 @@ def _exit(spec: str) -> Exit:
     return Exit(float(width), stairs=(kind == "stairs"))
 
 
+def _print_workings(area, exits, density, evac_s) -> None:
+    from .formulas import ASSUMPTIONS, DISCLAIMER, explain_capacity
+
+    print(DISCLAIMER)
+    print()
+    for line in explain_capacity(area, exits, density, evac_s):
+        print(f"  {line}")
+    print()
+    for line in ASSUMPTIONS:
+        print(f"  - {line}")
+
+
 def cmd_capacity(a) -> int:
-    rep = compute_capacity(a.area, [_exit(e) for e in a.exit], a.density, a.evac_minutes * 60)
+    from .formulas import ASSUMPTIONS, DISCLAIMER, explain_capacity
+
+    exits = [_exit(e) for e in a.exit]
+    rep = compute_capacity(a.area, exits, a.density, a.evac_minutes * 60)
     if a.json:
-        print(json.dumps(rep.to_dict(), indent=2))
+        payload = rep.to_dict()
+        payload["disclaimer"] = DISCLAIMER
+        payload["workings"] = explain_capacity(a.area, exits, a.density, a.evac_minutes * 60)
+        payload["assumptions"] = list(ASSUMPTIONS)
+        print(json.dumps(payload, indent=2))
         return 0
     print(f"Usable area           {rep.usable_area_m2:,.0f} m2 @ {rep.planning_density} p/m2")
     print(f"Ground holds          {rep.area_capacity:,}")
     print(f"Exits drain (all)     {rep.egress_capacity:,} in {a.evac_minutes:g} min")
-    print(f"Exits drain (largest blocked) {rep.egress_capacity_largest_blocked:,}")
+    print(f"Exits drain (largest flow left out) {rep.egress_capacity_largest_blocked:,}")
     print(f"SAFE CAPACITY         {rep.safe_capacity:,}   (limited by {rep.limiting_factor})")
     if rep.evac_time_at_safe_capacity_s:
         print(f"Evacuation time       {rep.evac_time_at_safe_capacity_s / 60:.1f} min at safe capacity")
     for f in rep.findings:
         print(f"  ! {f}")
+    print()
+    _print_workings(a.area, exits, a.density, a.evac_minutes * 60)
     return 0
 
 
@@ -201,12 +222,20 @@ def cmd_assess(a) -> int:
         return 0
     mark = {"pass": "OK  ", "warn": "WARN", "fail": "FAIL"}
     print(f"{r['venue']}: {r['headline'].upper()}\n")
+    print(r["disclaimer"])
+    print()
     for c in r["checks"]:
         print(f"  [{mark[c['level']]}] {c['title']}\n         {c['detail']}")
     if r["fixes"]:
         print("\nWhat to do:")
         for f in r["fixes"]:
             print(f"  - {f}")
+    print("\nHow the safe capacity was calculated:")
+    for line in r["workings"]:
+        print(f"  {line}")
+    print("\nAssumptions (also in roomtobreathe capacity):")
+    for line in r["assumptions"]:
+        print(f"  - {line}")
     return {"pass": 0, "warn": 0, "fail": 1}[r["verdict"]]
 
 

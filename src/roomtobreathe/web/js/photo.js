@@ -127,8 +127,7 @@ async function count() {
     result = { dm, mw, mh, count: n };
     status(`Counted in ${((performance.now() - t0) / 1000).toFixed(1)} s, on this device.`);
     $("#ph-out").innerHTML = `<div class="kpis"><div class="kpi hl"><div class="small muted">People in the photo</div><div class="v">≈ ${Math.round(n).toLocaleString()}</div></div></div>
-      <p class="small muted">Model: DM-Count (MIT). On public test photos its error is about 12-16% on average, and it
-        <b>undercounts the densest crowds</b>. To know whether the crowd is dangerous, mark an area of known size →</p>`;
+      <p class="small">Model: DM-Count (MIT). On the ShanghaiTech test sets its relative error averages about 16% (Part A) and 12% (Part B), and it <b>undercounts the densest crowds</b>. Treat a high reading as a minimum. To judge danger, mark an area of known size →</p>`;
     $("#ph-mark").disabled = false;
     draw();
     measure();

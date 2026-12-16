@@ -16,13 +16,28 @@ against ``tests/vectors/planning.json``.
 
 from __future__ import annotations
 
+import math
 from dataclasses import asdict, dataclass, field
 from typing import List, Optional, Sequence
 
 from .physics import FLOW_LEVEL_PPM_PER_MIN, FLOW_STAIRS_PPM_PER_MIN
 
 DEFAULT_PLANNING_DENSITY = 2.0  # p/m2, standing crowd with room to move
-DEFAULT_EVAC_TARGET_S = 480.0  # 8 minutes, a common egress design target
+DEFAULT_EVAC_TARGET_S = 480.0  # 8 minutes, Green Guide normal egress time (5th ed. §10.7)
+
+
+def floor_people(value: float) -> int:
+    """Whole people, rounded down.
+
+    A binary sum such as (3 + 2.5) × 82 × 8 can land a fraction of a
+    trillionth below the integer 3608. Flooring that dust would drop a
+    person who the exact arithmetic includes. Anything within a millionth
+    of a person of the next integer is treated as that integer. A real
+    fraction of a person still rounds down.
+    """
+    if value <= 0:
+        return 0
+    return int(math.floor(value + 1e-6))
 
 
 @dataclass
@@ -60,17 +75,19 @@ def compute_capacity(
 ) -> CapacityReport:
     """Safe capacity is the lower of what the ground holds and what the exits drain.
 
-    Like the Green Guide, we assume the largest exit may be unavailable (blocked
-    by fire, a vehicle, or the incident itself), so the egress limit uses the
-    remaining exits.
+    The exit with the largest flow is left out of the egress limit, so the
+    number still holds if that opening is blocked. The flow rates and the
+    8-minute drain are the Green Guide's (5th ed. §§10.6–10.7). Leaving an
+    exit out is a conservative rule of this planner, not a quoted Green Guide
+    clause. A single exit is not reported as a capacity of zero.
     """
     findings: List[str] = []
-    area_cap = int(max(0.0, usable_area_m2) * planning_density)
+    area_cap = floor_people(max(0.0, usable_area_m2) * planning_density)
     flows = sorted((e.flow_pps for e in exits), reverse=True)
     total_flow = sum(flows)
-    egress_cap = int(total_flow * evac_target_s)
+    egress_cap = floor_people(total_flow * evac_target_s)
     reduced_flow = sum(flows[1:]) if len(flows) > 1 else 0.0
-    egress_blocked_cap = int(reduced_flow * evac_target_s)
+    egress_blocked_cap = floor_people(reduced_flow * evac_target_s)
 
     if not exits:
         findings.append("No exits defined: the venue cannot be evacuated.")
@@ -204,7 +221,9 @@ def assess_risk(p: EventProfile) -> RiskAssessment:
 
     if p.event_type == "religious":
         add("RELIGIOUS", 8,
-            "Religious gatherings account for ~79% of stampede deaths in India.",
+            "Religious gatherings were the venue for 79% of stampedes in a review of "
+            "India (Illiyas et al., 2013; 34 incidents). That is a record of past "
+            "events, not a forecast for this one.",
             "Plan for long dwell times, mixed ages and sacred focal points.")
     elif p.event_type not in EVENT_TYPES:
         add("UNKNOWN_TYPE", 3, f"Unknown event type {p.event_type!r}.", "Classify the event.")

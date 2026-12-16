@@ -31,7 +31,7 @@ TILEJSON = "https://tiles.openfreemap.org/planet"
 ZOOM = 14
 SNAP_M = 3.0
 NAME_M = 6.0
-USER_AGENT = "roomtobreathe (crowd-safety planning; https://github.com/abhipatelz/roomtobreathe)"
+USER_AGENT = "roomtobreathe (crowd-safety planning; https://github.com/abhieq31/roomtobreathe)"
 
 # OpenMapTiles transportation class/subclass -> OSM highway tag.
 CLASS_TO_HIGHWAY = {
